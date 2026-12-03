@@ -15,13 +15,25 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "com.projeto.diassem"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "@react-native-community/datetimepicker"
-    ]
+      "@react-native-community/datetimepicker",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-2827757184305410~5122057947"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "bc964658-4cfb-46d4-b50a-3d69735a7707"
+      }
+    }
   }
 }
