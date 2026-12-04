@@ -11,6 +11,11 @@ import {
   TextInput,
   View,
 } from "react-native";
+import mobileAds, {
+  BannerAd,
+  BannerAdSize,
+  TestIds,
+} from "react-native-google-mobile-ads";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as Haptics from "expo-haptics";
@@ -142,6 +147,7 @@ export default function App() {
   const [confirmarDesistencia, setConfirmarDesistencia] = useState(false);
   const [agora, setAgora] = useState(Date.now());
   const [carregado, setCarregado] = useState(false);
+  const [adMobPronto, setAdMobPronto] = useState(false);
 
   // Carrega os objetivos salvos no aparelho.
   useEffect(() => {
@@ -193,6 +199,29 @@ export default function App() {
     return () => clearInterval(intervalo);
   }, []);
 
+  // Inicializa o Google AdMob.
+  useEffect(() => {
+    let ativo = true;
+
+    async function inicializarAdMob() {
+      try {
+        await mobileAds().initialize();
+
+        if (ativo) {
+          setAdMobPronto(true);
+        }
+      } catch (erro) {
+        console.warn("Erro ao inicializar AdMob:", erro);
+      }
+    }
+
+    inicializarAdMob();
+
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
   const objetivoSelecionado = useMemo(
     () => objetivos.find((item) => item.id === objetivoAtivo) || null,
     [objetivos, objetivoAtivo]
@@ -213,11 +242,11 @@ export default function App() {
   const progresso = tempo
     ? marcoAtual
       ? Math.min(
-          100,
-          ((tempo.totalDias - marcoAnterior) /
-            (marcoAtual - marcoAnterior)) *
-            100
-        )
+        100,
+        ((tempo.totalDias - marcoAnterior) /
+          (marcoAtual - marcoAnterior)) *
+        100
+      )
       : 100
     : 0;
 
@@ -502,9 +531,9 @@ export default function App() {
                   <Text style={styles.label}>Data e horário de início</Text>
                   <Pressable
                     onPress={() => {
-                    setModoDataPicker("date");
-                    setMostrarDataPicker(true);
-                  }}
+                      setModoDataPicker("date");
+                      setMostrarDataPicker(true);
+                    }}
                     style={styles.dateButton}
                   >
                     <Text style={styles.dateButtonText}>
@@ -622,13 +651,11 @@ export default function App() {
                   ]}
                 >
                   {tempo.anos > 0
-                    ? `${tempo.anos} ${tempo.anos === 1 ? "ano" : "anos"}${
-                        tempo.dias > 0
-                          ? ` e ${tempo.dias} ${
-                              tempo.dias === 1 ? "dia" : "dias"
-                            }`
-                          : ""
+                    ? `${tempo.anos} ${tempo.anos === 1 ? "ano" : "anos"}${tempo.dias > 0
+                      ? ` e ${tempo.dias} ${tempo.dias === 1 ? "dia" : "dias"
                       }`
+                      : ""
+                    }`
                     : tempo.totalDias.toLocaleString("pt-BR")}
                 </Text>
 
@@ -764,17 +791,28 @@ export default function App() {
           )}
         </ScrollView>
 
-        {/* RODAPÉ / ESPAÇO RESERVADO PARA ADMOB */}
+        {/* RODAPÉ / GOOGLE ADMOB */}
         <View style={styles.footer}>
           <View style={styles.adPlaceholder}>
-            <Text style={styles.adTitle}>ESPAÇO RESERVADO PARA ANÚNCIO</Text>
-            <Text style={styles.adSubtitle}>Banner AdMob</Text>
+            {adMobPronto ? (
+              <BannerAd
+                unitId="ca-app-pub-2827757184305410/1825810765"
+                size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+                onAdFailedToLoad={(erro) => {
+                  console.warn("Erro ao carregar banner:", erro);
+                }}
+              />
+            ) : (
+              <Text style={styles.adSubtitle}>
+                Carregando anúncio...
+              </Text>
+            )}
           </View>
+
           <Text style={styles.footerText}>
             Dias Sem... · Um dia de cada vez.
           </Text>
         </View>
-      </View>
     </SafeAreaView>
   );
 }
