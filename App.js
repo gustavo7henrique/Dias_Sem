@@ -813,6 +813,7 @@ export default function App() {
             Dias Sem... · Um dia de cada vez.
           </Text>
         </View>
+      </View>
     </SafeAreaView>
   );
 }
